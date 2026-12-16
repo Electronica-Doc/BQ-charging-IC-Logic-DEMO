@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electronica-Doc | IC Logic Analyzer</title>
+<style>
+:root{--bg:#171a20;--panel:#222832;--panel2:#1b212a;--line:#35404d;--txt:#e8edf2;--muted:#9eabb9;--accent:#00b3b3;--good:#46c78b;--warn:#e7b44c;--bad:#ef7070}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 Segoe UI,Arial,sans-serif}
+header{padding:17px 22px;background:#202731;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header strong{font-size:19px;letter-spacing:.3px}header small{color:var(--muted)}
+main{max-width:1500px;margin:auto;padding:18px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;min-width:0}
+h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:15px 0 8px;color:#dce6ee}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 4px}
+input,select,textarea{width:100%;background:#121820;color:var(--txt);border:1px solid #465363;border-radius:6px;padding:9px;font:inherit;min-width:0}
+textarea{min-height:68px;resize:vertical}button{background:#303b48;color:var(--txt);border:1px solid #4a5868;border-radius:6px;padding:9px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#061b1b;border-color:var(--accent);font-weight:700}button.danger{border-color:#9c5151;color:#ffaaaa}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}
+.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}.tabs button.active{background:var(--accent);color:#071b1b;border-color:var(--accent);font-weight:700}
+.view{display:none}.view.active{display:block}.layout{display:grid;grid-template-columns:minmax(270px,390px) minmax(0,1fr);gap:14px}
+.pinboard{background:#121820;border:1px solid var(--line);border-radius:9px;padding:12px;min-height:320px}
+.chip{margin:20px auto;background:#303946;border:2px solid #718092;border-radius:12px;position:relative;width:190px;min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;color:#cbd5df;font-family:monospace;white-space:pre-line;padding:20px}
+.pin{position:absolute;width:24px;height:20px;padding:1px;font-size:10px;background:#596778;border:1px solid #91a0b0;border-radius:3px;color:white;cursor:pointer}
+.pin.selected{background:var(--accent);color:#001b1b;border-color:white}
+.pin.top{top:-19px}.pin.bottom{bottom:-19px}.pin.left{left:-24px}.pin.right{right:-24px}
+.pininfo{background:#121820;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+.scroll{overflow:auto;max-height:430px}.pinrow{cursor:pointer}.pinrow:hover{background:#303b48}
+.stepbox{background:#141b23;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:15px}
+.stepnum{color:var(--accent);font-size:12px;font-weight:bold}.steptitle{font-size:19px;font-weight:700;margin:4px 0 8px}
+.measure{display:inline-block;background:#283643;border:1px solid #455667;padding:4px 7px;border-radius:5px;margin:3px 3px 3px 0;font-family:monospace}
+.progress{height:7px;background:#111820;border-radius:9px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--accent);width:0}
+.wizard-layout{display:grid;grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:14px;align-items:start}.wizard-board{background:#10161e;border:1px solid var(--line);border-radius:9px;padding:18px 30px 28px;min-height:330px;overflow:visible}.wizard-board-title{text-align:center;font-size:12px;color:var(--muted);margin-bottom:12px}.wizard-chip{position:relative;width:min(100%,270px);height:230px;margin:30px auto 20px;background:linear-gradient(145deg,#394553,#252f3a);border:2px solid #8493a3;border-radius:13px;display:flex;align-items:center;justify-content:center;text-align:center;padding:35px;color:#e8edf2;box-shadow:inset 0 0 22px #1118}.wizard-chip:before{content:"";position:absolute;left:12px;top:12px;width:9px;height:9px;border-radius:50%;background:#dce5ed;box-shadow:0 0 0 3px #17202a}.wizard-pin{position:absolute;width:42px;min-height:27px;padding:2px 1px;font-size:10px;line-height:1.05;border-radius:4px;background:#536171;border:1px solid #a3afbb;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.wizard-pin small{font-size:8px;color:#d4dde5;max-width:40px;overflow:hidden;text-overflow:ellipsis}.wizard-pin.active{background:#00b3b3;color:#041c1c;border:2px solid #eaffff;box-shadow:0 0 0 3px #00b3b355,0 0 18px #00dada;z-index:3}.wizard-pin.active small{color:#062626}.wizard-pin.related{background:#b17a27;border-color:#ffe0a3;color:#171006;z-index:2}.wizard-pin.related small{color:#261a08}.wizard-legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.legend-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:#00b3b3}.legend-dot.related{background:#b17a27}.wizard-pin:focus{outline:2px solid white;outline-offset:2px}.result{padding:12px;border-radius:7px;margin-top:10px;background:#172a25;border:1px solid var(--good)}.result.warn{background:#302819;border-color:var(--warn)}.result.bad{background:#301e22;border-color:var(--bad)}
+.item{padding:9px;border:1px solid var(--line);border-radius:7px;margin:6px 0;background:#1a212a}.itemhead{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hidden{display:none!important}
+@media(max-width:950px){main{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.wizard-layout{grid-template-columns:1fr}.wizard-board{max-width:520px;margin:auto;width:100%}}
+@media(max-width:560px){main{padding:9px}.grid2{grid-template-columns:1fr}header{padding:13px}}
+</style></head>
+<body>
+<header><strong>Electronica-Doc / IC Logic Analyzer</strong><small>Biblioteka układów • pinout • diagnostyka krok po kroku</small><span style="margin-left:auto" class="tiny">Dane zapisywane lokalnie w tej przeglądarce</span></header>
+<main>
+<aside class="panel">
+<h2>Biblioteka układów</h2>
+<label>Wybierz układ</label><select id="chipSelect"></select>
+<div class="row" style="margin-top:8px"><button class="primary" id="newChip">+ Nowy układ</button><button id="duplicateChip">Duplikuj</button></div>
+<div class="row" style="margin-top:8px"><button id="deleteChip" class="danger">Usuń układ</button><button id="saveAll">Zapisz</button></div>
+<hr style="border-color:var(--line);margin:15px 0">
+<h3>Import / eksport biblioteki</h3>
+<div class="row"><button id="exportAll">Eksport JSON</button><button id="importBtn">Import JSON</button></div>
+<input type="file" id="importFile" accept=".json,application/json" class="hidden">
+<p class="tiny">Eksportuj kopię biblioteki, żeby przenieść ją na inny komputer lub zachować backup.</p>
+<div class="result warn" style="font-size:12px">Uwaga: wartości pomiarowe i progi diagnostyczne trzeba potwierdzić z dokumentacją konkretnego układu i schematem płyty. Kreator nie zastępuje datasheetu.</div>
+</aside>
+<section class="panel">
+<div class="tabs">
+<button class="active" data-tab="overview">Układ / pinout</button><button data-tab="pins">Edytor pinów</button><button data-tab="steps">Edytor procedury</button><button data-tab="wizard">Logic analyzer</button>
+</div>
+<div id="overview" class="view active">
+<div class="layout">
+<div>
+<h2 id="chipHeading">Układ</h2><div class="pinboard"><div class="tiny" style="text-align:center">Poglądowy widok pinów — numeracja zgodna z tabelą pinów</div><div id="chipDrawing" class="chip"></div><div class="tiny">Kliknij pin na rysunku lub w tabeli, aby zobaczyć opis.</div></div>
+<div id="pinInfo" class="pininfo muted">Wybierz pin.</div>
+</div>
+<div>
+<h2>Specyfikacja</h2><div id="specText" class="muted"></div>
+<h3>Lista pinów</h3><div class="scroll"><table><thead><tr><th>Nr</th><th>Nazwa</th><th>Opis / funkcja</th></tr></thead><tbody id="pinTable"></tbody></table></div>
+</div></div></div>
+<div id="pins" class="view">
+<h2>Dane układu i konfiguracja pinów</h2>
+<div class="grid2">
+<div><label>Oznaczenie układu</label><input id="fName" placeholder="np. BQ24780S"></div>
+<div><label>Oznaczenie na płycie</label><input id="fRef" placeholder="np. PU5400"></div>
+<div><label>Producent</label><input id="fMaker" placeholder="np. Texas Instruments"></div>
+<div><label>Typ obudowy</label><input id="fPackage" placeholder="np. WQFN"></div>
+<div><label>Liczba pinów</label><input id="fCount" type="number" min="1" max="256"></div>
+<div><label>Link / źródło dokumentacji</label><input id="fSource" placeholder="URL lub nazwa PDF"></div>
+</div>
+<label>Opis / ważne informacje</label><textarea id="fDescription" placeholder="Opis działania układu, warunki aktywacji, zależności pomiarowe, ostrzeżenia..."></textarea><div class="row" style="margin-top:8px"><button class="primary" id="saveChipData">Zapisz specyfikację układu</button></div>
+<h3>Dodaj / edytuj pin</h3>
+<div class="grid2">
+<div><label>Numer pinu</label><input id="pNum" type="number" min="1"></div><div><label>Nazwa sygnału</label><input id="pName" placeholder="np. ACDET"></div>
+<div><label>Funkcja</label><input id="pFunction" placeholder="Wejście detekcji adaptera"></div><div><label>Typ</label><select id="pType"><option>Power</option><option>GND</option><option>Input</option><option>Output</option><option>I/O</option><option>Analog</option><option>Digital</option><option>NC</option><option>Other</option></select></div>
+<div><label>Oczekiwana wartość / stan</label><input id="pExpected" placeholder="np. 2.4 V minimum"></div><div><label>Net na płycie (opcjonalnie)</label><input id="pNet" placeholder="np. CHG_ACDET"></div>
+</div>
+<label>Uwagi pomiarowe</label><textarea id="pNotes" placeholder="Warunki pomiaru, zależności, ostrzeżenia..."></textarea>
+<div class="row"><button class="primary" id="savePin">Dodaj / zaktualizuj pin</button><button id="clearPin">Wyczyść formularz</button></div>
+<h3>Piny w układzie</h3><div class="scroll"><table><thead><tr><th>Nr</th><th>Nazwa</th><th>Typ</th><th>Oczekiwane</th><th></th></tr></thead><tbody id="pinEditTable"></tbody></table></div>
+</div>
+<div id="steps" class="view">
+<h2>Edytor procedury diagnostycznej</h2>
+<p class="muted">Twórz własną sekwencję testów. Każdy krok może wskazywać kilka pinów i ma osobne wskazówki dla wyniku OK, problemu oraz pominięcia.</p>
+<div class="grid2">
+<div><label>Tytuł kroku</label><input id="sTitle" placeholder="np. Sprawdzenie zasilania VCC"></div>
+<div><label>Numery pinów (oddziel przecinkami)</label><input id="sPins" placeholder="28, 6"></div>
+</div>
+<label>Co i w jakich warunkach zmierzyć?</label><textarea id="sInstruction" placeholder="Miernik względem GND, zasilacz podłączony..."></textarea>
+<div class="grid2">
+<div><label>Oczekiwany wynik</label><textarea id="sExpected" placeholder="np. 19 V na VCC"></textarea></div>
+<div><label>Jeśli wynik jest nieprawidłowy — sprawdź</label><textarea id="sFail" placeholder="np. tor wejściowy, bezpiecznik, MOSFET..."></textarea></div>
+</div>
+<label>Notatka / zależności / uwagi</label><textarea id="sNotes"></textarea>
+<div class="row"><button class="primary" id="saveStep">Dodaj krok do procedury</button><button id="clearStep">Wyczyść</button></div>
+<h3>Kroki procedury (przeciąganie kolejności nie jest wymagane — użyj góra/dół)</h3><div id="stepEditList"></div>
+</div>
+<div id="wizard" class="view">
+<div class="row" style="justify-content:space-between"><div><h2>Logic analyzer — diagnostyka krok po kroku</h2><div class="muted" id="wizardChip"></div></div><button id="restartWizard">Reset procedury</button></div>
+<div class="progress"><span id="progressBar"></span></div><div class="tiny" id="progressText"></div>
+<div id="wizardContent"></div>
+<div id="wizardHistory"></div>
+</div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+const clone=x=>JSON.parse(JSON.stringify(x));
+const starter={id:"bq24780s",name:"BQ24780S",ref:"PU5400",maker:"Texas Instruments",pkg:"WQFN-28",count:28,source:"TI datasheet SLUSC27C",description:"Kontroler ładowania baterii. Uwaga: ACDRV oceniać względem CMSRC (różnica około 6 V, gdy ACOK jest HIGH), nie wyłącznie względem GND. Pin 15 to BATPRES.",pins:[
+[1,"ACN","Ujemne wejście pomiaru prądu adaptera","Analog","","CHG_ACN",""],[2,"ACP","Dodatnie wejście pomiaru prądu adaptera","Analog","","CHG_ACP",""],[3,"CMSRC","Źródło pompy ACDRV; przez rezystor do wspólnego źródła ACFET/RBFET","Power","","CHG_CMSRC","Porównuj z ACDRV."],[4,"ACDRV","Wyjście pompy ładunkowej sterującej ACFET/RBFET","Output","Około 6 V powyżej CMSRC, gdy ACOK HIGH","CHG_ACDRV","Mierz różnicę ACDRV-CMSRC."],[5,"ACOK","Wyjście detekcji poprawnego adaptera, open-drain","Output","HIGH przez zewnętrzny pull-up przy spełnionych warunkach","CHG_ACOK","Sprawdź pull-up."],[6,"ACDET","Wejście detekcji adaptera","Input","Powyżej 2.4 V dla ACOK HIGH; powyżej 0.6 V aktywuje REGN","CHG_ACDET","Wartość zależy od dzielnika."],[7,"IADP","Buforowany sygnał prądu adaptera","Analog","","",""],[8,"IDCHG","Buforowany sygnał prądu rozładowania","Analog","","",""],[9,"PMON","Buforowana moc systemu","Analog","","",""],[10,"PROCHOT","Wyjście wskaźnika PROCHOT, open-drain","Output","","",""],[11,"SDA","Linia danych SMBus","I/O","Pull-up; typowo szyna logiczna hosta","CHG_SMB_SDA","Sprawdź aktywność, nie tylko poziom DC."],[12,"SCL","Linia zegarowa SMBus","Input","Pull-up; typowo szyna logiczna hosta","CHG_SMB_SCL","Sprawdź aktywność, nie tylko poziom DC."],[13,"CMPIN","Wejście komparatora niezależnego","Input","","",""],[14,"CMPOUT","Wyjście komparatora open-drain","Output","","",""],[15,"BATPRES","Wejście wykrywania obecności baterii, active-low","Input","","CHG_BATPRES","To nie jest pin czujnika temperatury."],[16,"TB_STAT","Status termistora / wejście statusu termicznego","Input","","CHG_TB_STAT","Sprawdź opis w datasheet."],[17,"BATSRC","Źródło pomiarowe sterowania BATDRV","Power","","CHG_BATSRC",""],[18,"BATDRV","Wyjście pompy sterującej BATFET","Output","Około 6 V powyżej BATSRC, gdy aktywne","CHG_BATDRV","Mierz BATDRV-BATSRC."],[19,"SRN","Ujemne wejście pomiaru prądu ładowania i pomiaru napięcia baterii","Analog","","",""],[20,"SRP","Dodatnie wejście pomiaru prądu ładowania","Analog","","",""],[21,"ILIM","Wejście ustawiania limitu prądu ładowania i rozładowania","Analog","Minimum 120 mV do aktywacji regulacji limitu","CHG_ILIM","Wartość zależy od dzielnika i konfiguracji SMBus."],[22,"GND","Masa układu","GND","0 V","",""],[23,"LODRV","Wyjście sterujące bramką dolnego tranzystora N-MOSFET","Output","","",""],[24,"REGN","Wewnętrzny regulator LDO","Power","Około 6 V po spełnieniu warunków VCC i ACDET","CHG_REGN",""],[25,"BTST","Zasilanie bootstrap","Power","","",""],[26,"HIDRV","Sterowanie górnym tranzystorem","Output","","",""],[27,"PHASE","Węzeł źródła górnego tranzystora; punkt fazowy przetwornicy","Power","","",""],[28,"VCC","Zasilanie układu z adaptera/baterii","Power","Zakres pracy 4.5–24 V","CHG_VCC","Sprawdź względem GND."]
+].map(p=>({num:p[0],name:p[1],func:p[2],type:p[3],expected:p[4],net:p[5],notes:p[6]})),steps:[
+{title:"Zasilanie układu — VCC",pins:[28],instruction:"Podłącz zasilacz. Zmierz VCC względem GND. Potwierdź, że napięcie dociera do układu.",expected:"Zakres pracy VCC: 4.5–24 V (wartość zależy od platformy i źródła zasilania).",fail:"Sprawdź tor wejściowy, bezpiecznik, MOSFET-y wejściowe, rezystory i ewentualne zwarcie na VCC.",notes:"Nie zakładaj automatycznie, że ma być dokładnie 19 V."},
+{title:"Wewnętrzny regulator REGN",pins:[24],instruction:"Przy obecnym VCC sprawdź REGN względem GND. Układ wymaga spełnienia warunków aktywacji.",expected:"Około 6 V, jeśli VCC jest powyżej UVLO i ACDET > 0.6 V.",fail:"Sprawdź ACDET, VCC, obciążenie REGN i kondensator REGN. Dopiero potem podejrzewaj układ.",notes:"Brak REGN sam w sobie nie przesądza o uszkodzeniu chargera."},
+{title:"Detekcja adaptera — ACDET",pins:[6],instruction:"Zmierz ACDET względem GND i porównaj z dzielnikiem rezystorowym na schemacie.",expected:"Powyżej 0.6 V pozwala aktywować REGN; powyżej 2.4 V jest warunkiem ACOK HIGH.",fail:"Sprawdź dzielnik ACDET, rezystory, ścieżkę zasilacza i zwarcia na linii.",notes:"Nie wpisuj uniwersalnego górnego limitu bez sprawdzenia dokumentacji i konfiguracji."},
+{title:"ACOK — informacja o poprawnym adapterze",pins:[5],instruction:"Zmierz ACOK względem GND. Pamiętaj, że to wyjście open-drain i wymaga zewnętrznego pull-up.",expected:"Stan wysoki przez pull-up, jeśli warunki VCC/ACDET/ACOV/BAT są spełnione.",fail:"Sprawdź pull-up i warunki wejściowe. Niski ACOK może być skutkiem warunków, nie awarii układu.",notes:"Wysokość stanu HIGH zależy od napięcia pull-up."},
+{title:"Sterowanie MOSFET-ami wejściowymi — ACDRV",pins:[3,4],instruction:"Zmierz CMSRC i ACDRV względem GND, a następnie oblicz ACDRV − CMSRC.",expected:"Około +6 V różnicy ACDRV względem CMSRC, gdy ACOK jest HIGH.",fail:"Jeśli brak podbicia, sprawdź ACOK, VCC, ACDET, REGN, rezystory/bramki, MOSFET-y i obciążenie. Nie skazuj od razu chargera.",notes:"Kluczowy pomiar to różnica ACDRV-CMSRC, nie sama wartość ACDRV względem masy."},
+{title:"SMBus — SDA i SCL",pins:[11,12],instruction:"Sprawdź napięcia podciągania oraz oscyloskopem/analizatorem logicznym aktywność SDA i SCL podczas próby startu.",expected:"Linie nie powinny być zwarte do masy; poziom spoczynkowy zależy od pull-up. Podczas komunikacji pojawiają się impulsy.",fail:"Sprawdź rezystory pull-up, EC/KBC, baterię smart i zwarcia na liniach.",notes:"Samo stabilne 3.3 V nie dowodzi komunikacji."},
+{title:"Obecność baterii — BATPRES",pins:[15],instruction:"Sprawdź stan BATPRES i jego obwód zgodnie ze schematem płyty.",expected:"Poziom zależny od konfiguracji i obecności baterii; wejście active-low.",fail:"Sprawdź linię BATPRES, rezystory i połączenie z baterią/układem sterującym.",notes:"Pin 15 to BATPRES, nie BATT_TEMP."},
+{title:"Sterowanie BATFET — BATDRV",pins:[17,18],instruction:"Zmierz BATSRC i BATDRV względem GND, a następnie różnicę BATDRV − BATSRC.",expected:"Około +6 V ponad BATSRC, gdy sterowanie BATFET jest aktywne.",fail:"Sprawdź warunki pracy, baterię, sygnały sterujące i obwód BATFET.",notes:"Interpretuj tylko przy spełnionych warunkach aktywacji."}
+]};
+let db=JSON.parse(localStorage.getItem("ed_ic_db")||"null");if(!Array.isArray(db)||!db.length)db=[starter];let current=0,selectedPin=null,editStep=-1,wiz=0,history=[];
+function save(){localStorage.setItem("ed_ic_db",JSON.stringify(db));$("chipSelect").value=String(current)}
+function chip(){return db[current]}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderSelect(){ $("chipSelect").innerHTML=db.map((c,i)=>`<option value="${i}">${safe(c.name||"Bez nazwy")} — ${safe(c.ref||"")}</option>`).join("");$("chipSelect").value=current}
+function render(){let c=chip();renderSelect();$("chipHeading").textContent=(c.ref?c.ref+" / ":"")+c.name;$("specText").innerHTML=`<p><b>Producent:</b> ${safe(c.maker||"—")}<br><b>Obudowa:</b> ${safe(c.pkg||"—")}<br><b>Liczba pinów:</b> ${c.count}<br><b>Źródło:</b> ${safe(c.source||"—")}</p><p>${safe(c.description||"")}</p>`;renderDrawing();renderPinTables();renderStepList();$("wizardChip").textContent=(c.ref?c.ref+" / ":"")+c.name+" • "+c.steps.length+" kroków"}
+function renderDrawing(){let c=chip(),box=$("chipDrawing");box.innerHTML=`<div style="font-size:12px">${safe(c.ref||"IC")}<br><b>${safe(c.name)}</b><br><span style="font-size:10px">${safe(c.pkg||"")}</span></div>`;let n=Math.min(Math.max(1,Number(c.count)||1),256);let sides=Math.ceil(n/4),coords=[];for(let i=0;i<n;i++){let side=Math.floor(i/sides),idx=i%sides,ratio=(idx+1)/(Math.min(sides,n-side*sides)+1);let p=document.createElement("button");p.className="pin "+(["top","right","bottom","left"][side]);p.textContent=i+1;p.style.left=side===0||side===2?`calc(${ratio*100}% - 12px)`:"";p.style.right=side===1?"-24px":"";p.style.top=side===1||side===3?`calc(${ratio*100}% - 10px)`:"";p.style.bottom=side===2?"-19px":"";if(side===3)p.style.left="-24px";if(side===0)p.style.top="-19px";if(side===2)p.style.left=`calc(${(1-ratio)*100}% - 12px)`;p.onclick=()=>showPin(i+1);box.appendChild(p)}}
+function showPin(num){selectedPin=num;let p=chip().pins.find(x=>+x.num===num);$("pinInfo").innerHTML=p?`<b>Pin ${p.num} — ${safe(p.name)}</b><br>${safe(p.func)}<br><span class="muted">Typ: ${safe(p.type)} • Oczekiwane: ${safe(p.expected||"—")} • Net: ${safe(p.net||"—")}</span><br>${safe(p.notes||"")}`:`Pin ${num}: brak opisu w bibliotece.`;document.querySelectorAll(".pin").forEach(x=>x.classList.toggle("selected",+x.textContent===num))}
+function renderPinTables(){let pins=[...chip().pins].sort((a,b)=>a.num-b.num);$("pinTable").innerHTML=pins.map(p=>`<tr class="pinrow" onclick="showPin(${p.num})"><td>${p.num}</td><td><b>${safe(p.name)}</b></td><td>${safe(p.func)}</td></tr>`).join("");$("pinEditTable").innerHTML=pins.map(p=>`<tr><td>${p.num}</td><td>${safe(p.name)}</td><td>${safe(p.type)}</td><td>${safe(p.expected)}</td><td><button onclick="editPin(${p.num})">Edytuj</button> <button class="danger" onclick="removePin(${p.num})">×</button></td></tr>`).join("")}
+function editPin(n){let p=chip().pins.find(x=>x.num===n);if(!p)return;$("pNum").value=p.num;$("pName").value=p.name;$("pFunction").value=p.func;$("pType").value=p.type;$("pExpected").value=p.expected;$("pNet").value=p.net;$("pNotes").value=p.notes}
+function removePin(n){if(confirm("Usunąć opis pinu "+n+"?")){chip().pins=chip().pins.filter(p=>p.num!==n);save();render()}}
+function clearPin(){$("pNum").value="";["pName","pFunction","pExpected","pNet","pNotes"].forEach(x=>$(x).value="")}
+function clearStep(){editStep=-1;["sTitle","sPins","sInstruction","sExpected","sFail","sNotes"].forEach(x=>$(x).value="");$("saveStep").textContent="Dodaj krok do procedury"}
+function renderStepList(){$("stepEditList").innerHTML=chip().steps.map((s,i)=>`<div class="item"><div class="itemhead"><b>${i+1}. ${safe(s.title)}</b><span><button onclick="moveStep(${i},-1)">↑</button> <button onclick="moveStep(${i},1)">↓</button> <button onclick="editStepAt(${i})">Edytuj</button> <button class="danger" onclick="deleteStep(${i})">Usuń</button></span></div><div class="tiny">Piny: ${(s.pins||[]).join(", ")||"brak"}</div></div>`).join("")||'<p class="muted">Brak kroków. Dodaj pierwszy krok powyżej.</p>'}
+function editStepAt(i){let s=chip().steps[i];editStep=i;$("sTitle").value=s.title;$("sPins").value=(s.pins||[]).join(",");$("sInstruction").value=s.instruction;$("sExpected").value=s.expected;$("sFail").value=s.fail;$("sNotes").value=s.notes;$("saveStep").textContent="Zapisz zmiany kroku"}
+function moveStep(i,d){let j=i+d;if(j<0||j>=chip().steps.length)return;let a=chip().steps;a.splice(j,0,a.splice(i,1)[0]);save();renderStepList()}
+function deleteStep(i){if(confirm("Usunąć krok?")){chip().steps.splice(i,1);save();renderStepList()}}
+function renderWizard(){let c=chip(),steps=c.steps;$("progressBar").style.width=(steps.length?Math.min(100,wiz/steps.length*100):0)+"%";$("progressText").textContent=steps.length?`Krok ${Math.min(wiz+1,steps.length)} z ${steps.length}`:"Brak kroków diagnostycznych";if(wiz>=steps.length){$("wizardContent").innerHTML=`<div class="result">Procedura zakończona. Przejrzyj zapisane wyniki poniżej lub zresetuj test.</div>`;$("wizardHistory").innerHTML=history.map((h,i)=>`<div class="item"><b>${i+1}. ${safe(h.title)}</b> — ${h.status}<div class="tiny">${safe(h.measurement)}</div>${h.status==="NIEPRAWIDŁOWY"?`<div>${safe(h.fail)}</div>`:""}</div>`).join("");return}let s=steps[wiz],pins=(s.pins||[]).map(Number);$("wizardContent").innerHTML=`<div class="wizard-layout"><div class="wizard-board"><div class="wizard-board-title">WIDOK Z GÓRY — ORIENTACJA I NUMERACJA PINÓW</div><div id="wizardChipDrawing" class="wizard-chip"><div><b>${safe(c.name)}</b><br><small>${safe(c.ref||"")} · ${safe(c.pkg||"")}</small><br><small>PIN 1 oznaczony kropką</small></div></div><div class="wizard-legend"><span><i class="legend-dot"></i> Aktualnie badany pin</span><span><i class="legend-dot related"></i> Pozostałe piny tego kroku</span></div></div><div class="stepbox"><div class="stepnum">KROK ${wiz+1}</div><div class="steptitle">${safe(s.title)}</div><p>${safe(s.instruction)}</p><div>${pins.map(n=>{let p=c.pins.find(x=>+x.num===n)||{};return `<span class="measure">PIN ${n}: ${safe(p.name||"—")}</span>`}).join("")}</div><h3>Oczekiwany wynik</h3><p>${safe(s.expected)}</p>${s.notes?`<p class="muted"><b>Uwagi:</b> ${safe(s.notes)}</p>`:""}<h3>Jeśli wynik jest nieprawidłowy</h3><p>${safe(s.fail||"Brak dodatkowych wskazówek.")}</p><label>Wynik pomiaru / własna notatka</label><textarea id="measurement" placeholder="Wpisz faktycznie zmierzone wartości..."></textarea><div class="row" style="margin-top:10px"><button class="primary" onclick="recordStep('ok')">Wynik prawidłowy — dalej</button><button onclick="recordStep('fail')">Nieprawidłowy wynik</button><button onclick="recordStep('skip')">Pomiń krok</button></div></div></div>`;drawWizardPackage(pins);$("wizardHistory").innerHTML=history.map((h,i)=>`<div class="item"><b>${i+1}. ${safe(h.title)}</b> — ${h.status}<div class="tiny">${safe(h.measurement)}</div>${h.status==="NIEPRAWIDŁOWY"?`<div>${safe(h.fail)}</div>`:""}</div>`).join("")}
+function drawWizardPackage(activePins){let c=chip(),box=$("wizardChipDrawing");if(!box)return;let total=Math.max(1,Number(c.count)||1),pkg=(c.pkg||"").toUpperCase(),twoSided=/DIP|SOIC|SOP|TSSOP|SSOP|MSOP/.test(pkg);let coords=[];if(twoSided){let left=Math.ceil(total/2),right=total-left;for(let n=1;n<=total;n++){if(n<=left){let r=(n)/(left+1);coords.push({n,side:"left",r})}else{let r=(n-left)/(right+1);coords.push({n,side:"right",r:1-r})}}}else{let per=Math.ceil(total/4);for(let n=1;n<=total;n++){let z=n-1,side=Math.floor(z/per),idx=z%per,sideCount=Math.min(per,total-side*per);let r=(idx+1)/(sideCount+1);coords.push({n,side:["left","bottom","right","top"][side],r:side===2||side===3?1-r:r})}}
+coords.forEach(o=>{let p=c.pins.find(x=>+x.num===o.n)||{},el=document.createElement("button");el.type="button";el.className="wizard-pin"+(activePins.includes(o.n)?(activePins[0]===o.n?" active":" related"):"");el.innerHTML=`<b>${o.n}</b><small>${safe(p.name||"")}</small>`;if(o.side==="left"){el.style.left="-31px";el.style.top=`calc(${o.r*100}% - 13px)`}else if(o.side==="right"){el.style.right="-31px";el.style.top=`calc(${o.r*100}% - 13px)`}else if(o.side==="bottom"){el.style.bottom="-25px";el.style.left=`calc(${o.r*100}% - 21px)`}else{el.style.top="-25px";el.style.left=`calc(${o.r*100}% - 21px)`}el.title=`Pin ${o.n} — ${p.name||"brak opisu"}${p.func?"\n"+p.func:""}`;el.onclick=()=>{let info=p.func||"Brak opisu pinu.";alert(`PIN ${o.n} — ${p.name||"—"}\n${info}${p.expected?"\nOczekiwane: "+p.expected:""}`)};box.appendChild(el)})}
+function recordStep(status){let s=chip().steps[wiz],m=$("measurement").value;history.push({title:s.title,status:status==="ok"?"OK":status==="fail"?"NIEPRAWIDŁOWY":"POMINIĘTY",measurement:m,fail:s.fail});wiz++;renderWizard()}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");if(b.dataset.tab==="wizard")renderWizard()});
+$("chipSelect").onchange=e=>{current=+e.target.value;wiz=0;history=[];render();loadForm();clearPin();clearStep()};
+$("newChip").onclick=()=>{db.push({id:"ic_"+Date.now(),name:"Nowy układ",ref:"",maker:"",pkg:"",count:8,source:"",description:"",pins:[],steps:[]});current=db.length-1;save();render();document.querySelector('[data-tab="pins"]').click()};
+$("duplicateChip").onclick=()=>{let c=clone(chip());c.id="ic_"+Date.now();c.name+=" — kopia";db.push(c);current=db.length-1;save();render()};
+$("deleteChip").onclick=()=>{if(db.length===1){alert("Biblioteka musi zawierać przynajmniej jeden układ.");return}if(confirm("Usunąć wybrany układ z biblioteki?")){db.splice(current,1);current=0;save();render()}};
+$("saveAll").onclick=()=>{save();alert("Zapisano lokalnie.")};
+$("fName").onchange=()=>{};function loadForm(){let c=chip();$("fName").value=c.name;$("fRef").value=c.ref;$("fMaker").value=c.maker;$("fPackage").value=c.pkg;$("fCount").value=c.count;$("fSource").value=c.source;$("fDescription").value=c.description}
+document.querySelector('[data-tab="pins"]').addEventListener("click",loadForm);
+$("savePin").onclick=()=>{let c=chip();c.name=$("fName").value;c.ref=$("fRef").value;c.maker=$("fMaker").value;c.pkg=$("fPackage").value;c.count=Math.max(1,Math.min(256,+$("fCount").value||1));c.source=$("fSource").value;c.description=$("fDescription").value;let n=+$("pNum").value;if(!n||n<1||n>c.count){alert("Numer pinu musi mieścić się w zakresie 1–"+c.count);return}let p={num:n,name:$("pName").value,func:$("pFunction").value,type:$("pType").value,expected:$("pExpected").value,net:$("pNet").value,notes:$("pNotes").value};let i=c.pins.findIndex(x=>x.num===n);if(i<0)c.pins.push(p);else c.pins[i]=p;save();render();clearPin();alert("Zapisano pin.")};
+$("saveChipData").onclick=()=>{let c=chip();c.name=$("fName").value.trim();c.ref=$("fRef").value.trim();c.maker=$("fMaker").value.trim();c.pkg=$("fPackage").value.trim();c.count=Math.max(1,Math.min(256,+$("fCount").value||1));c.source=$("fSource").value.trim();c.description=$("fDescription").value; c.pins=c.pins.filter(p=>p.num<=c.count);save();render();alert("Zapisano specyfikację układu.")};
+$("clearPin").onclick=clearPin;
+$("saveStep").onclick=()=>{let s={title:$("sTitle").value.trim(),pins:$("sPins").value.split(",").map(x=>+x.trim()).filter(x=>x>0),instruction:$("sInstruction").value,expected:$("sExpected").value,fail:$("sFail").value,notes:$("sNotes").value};if(!s.title){alert("Podaj tytuł kroku.");return}if(editStep<0)chip().steps.push(s);else chip().steps[editStep]=s;save();clearStep();renderStepList()};
+$("clearStep").onclick=clearStep;
+$("restartWizard").onclick=()=>{wiz=0;history=[];renderWizard()};
+$("exportAll").onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="electronica-doc-ic-library.json";a.click();URL.revokeObjectURL(a.href)};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x)&&Array.isArray(x.chips))x=x.chips;if(!Array.isArray(x)||!x.every(c=>c.name&&Number.isFinite(+c.count)&&Array.isArray(c.pins)&&Array.isArray(c.steps)))throw Error("Nieprawidłowy format biblioteki. Oczekiwano tablicy układów lub obiektu {chips:[...]}");if(confirm("Zastąpić obecną bibliotekę importowanymi układami?")){db=x;current=0;save();render()}}catch(err){alert("Nie udało się zaimportować: "+err.message)}e.target.value=""};
+render();loadForm();showPin(28);
+</script></body></html>

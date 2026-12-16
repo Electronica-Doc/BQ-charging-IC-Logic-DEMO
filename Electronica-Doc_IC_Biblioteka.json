@@ -1,0 +1,355 @@
+{
+  "format_version": 1,
+  "library_name": "Electronica-Doc IC Library",
+  "chips": [
+    {
+      "id": "bq24780s",
+      "name": "BQ24780S",
+      "ref": "PU5400",
+      "maker": "Texas Instruments",
+      "pkg": "RUY / WQFN-28",
+      "count": 28,
+      "source": "Texas Instruments, datasheet SLUSC27C, April 2015 – revised March 2017",
+      "description": "Kontroler ładowania baterii i zarządzania zasilaniem. Układ obsługuje detekcję adaptera, sterowanie tranzystorami ACFET/RBFET i BATFET, pomiar prądu adaptera oraz baterii, komunikację SMBus i sterowanie przetwornicą. Ważne: ACDRV należy oceniać względem CMSRC, a BATDRV względem BATSRC — nie tylko względem GND. BATPRES jest wejściem active-low. PowerPAD znajduje się pod układem i pełni funkcję elektryczną oraz termiczną. Wartości pomiarowe na płycie należy weryfikować ze schematem i konfiguracją konkretnej platformy.",
+      "pins": [
+        {
+          "num": 1,
+          "name": "ACN",
+          "func": "Wejście ujemne pomiaru prądu adaptera",
+          "type": "Analog",
+          "expected": "",
+          "net": "",
+          "notes": "Kondensator 0,01 µF do GND opcjonalnie; 0,1 µF między ACN i ACP."
+        },
+        {
+          "num": 2,
+          "name": "ACP",
+          "func": "Wejście dodatnie pomiaru prądu adaptera",
+          "type": "Analog",
+          "expected": "",
+          "net": "",
+          "notes": "Kondensator 0,1 µF do GND oraz 0,1 µF między ACP i ACN."
+        },
+        {
+          "num": 3,
+          "name": "CMSRC",
+          "func": "Wejście źródła pompy ładunkowej ACDRV",
+          "type": "Power",
+          "expected": "",
+          "net": "",
+          "notes": "Rezystor 4 kΩ do wspólnego źródła ACFET/RBFET."
+        },
+        {
+          "num": 4,
+          "name": "ACDRV",
+          "func": "Wyjście pompy sterującej ACFET i RBFET",
+          "type": "Output",
+          "expected": "",
+          "net": "",
+          "notes": "Około 6 V powyżej CMSRC, gdy ACOK jest HIGH. Rezystor 4 kΩ do bramek."
+        },
+        {
+          "num": 5,
+          "name": "ACOK",
+          "func": "Wyjście detekcji poprawnego adaptera, open-drain, active HIGH",
+          "type": "Output",
+          "expected": "",
+          "net": "",
+          "notes": "Wymaga zewnętrznego pull-up 10 kΩ. HIGH, gdy spełnione są warunki VCC/ACDET/ACOV/BAT."
+        },
+        {
+          "num": 6,
+          "name": "ACDET",
+          "func": "Wejście detekcji adaptera",
+          "type": "Input",
+          "expected": "",
+          "net": "",
+          "notes": "Powyżej 0,6 V umożliwia aktywację REGN przy VCC powyżej UVLO; powyżej 2,4 V jest warunkiem ACOK HIGH."
+        },
+        {
+          "num": 7,
+          "name": "IADP",
+          "func": "Buforowane wyjście prądu adaptera",
+          "type": "Analog",
+          "expected": "",
+          "net": "",
+          "notes": "V(IADP) = 20 lub 40 × (V(ACP) − V(ACN)); wybór przez SMBus."
+        },
+        {
+          "num": 8,
+          "name": "IDCHG",
+          "func": "Buforowane wyjście prądu rozładowania",
+          "type": "Analog",
+          "expected": "",
+          "net": "",
+          "notes": "V(IDCHG) = 8 lub 16 × (V(SRN) − V(SRP)); wybór przez SMBus."
+        },
+        {
+          "num": 9,
+          "name": "PMON",
+          "func": "Buforowany sygnał całkowitej mocy systemu",
+          "type": "Analog",
+          "expected": "",
+          "net": "",
+          "notes": "Prąd wyjściowy proporcjonalny do mocy adaptera i baterii; rezystor do GND służy do uzyskania napięcia."
+        },
+        {
+          "num": 10,
+          "name": "PROCHOT",
+          "func": "Wyjście wskaźnika przegrzania procesora, open-drain, active low",
+          "type": "Output",
+          "expected": "",
+          "net": "",
+          "notes": "Po wykryciu zdarzenia z profilu PROCHOT generowany jest impuls o minimalnej długości 10 ms."
+        },
+        {
+          "num": 11,
+          "name": "SDA",
+          "func": "Linia danych SMBus, open-drain I/O",
+          "type": "I/O",
+          "expected": "",
+          "net": "",
+          "notes": "Pull-up 10 kΩ zgodnie ze specyfikacją SMBus."
+        },
+        {
+          "num": 12,
+          "name": "SCL",
+          "func": "Linia zegarowa SMBus, open-drain input",
+          "type": "Input",
+          "expected": "",
+          "net": "",
+          "notes": "Pull-up 10 kΩ zgodnie ze specyfikacją SMBus."
+        },
+        {
+          "num": 13,
+          "name": "CMPIN",
+          "func": "Wejście niezależnego komparatora",
+          "type": "Input",
+          "expected": "",
+          "net": "",
+          "notes": "Referencja, polaryzacja i czas filtracji konfigurowane przez SMBus. Gdy nieużywany, podłączony do GND."
+        },
+        {
+          "num": 14,
+          "name": "CMPOUT",
+          "func": "Wyjście niezależnego komparatora, open-drain",
+          "type": "Output",
+          "expected": "",
+          "net": "",
+          "notes": "Wymaga pull-up 10 kΩ. Gdy komparator nieużywany, wyjście pozostaje niepodłączone."
+        },
+        {
+          "num": 15,
+          "name": "BATPRES",
+          "func": "Wejście obecności baterii, active low",
+          "type": "Input",
+          "expected": "",
+          "net": "",
+          "notes": "LOW oznacza baterię obecną; HIGH oznacza brak baterii."
+        },
+        {
+          "num": 16,
+          "name": "TB_STAT",
+          "func": "Wyjście statusu hybrid power boost, open-drain, active low",
+          "type": "Output",
+          "expected": "",
+          "net": "",
+          "notes": "LOW podczas pracy w trybie boost; wymaga pull-up 10 kΩ."
+        },
+        {
+          "num": 17,
+          "name": "BATSRC",
+          "func": "Źródło tranzystora N-MOSFET BATFET",
+          "type": "Power",
+          "expected": "",
+          "net": "",
+          "notes": "Punkt odniesienia dla napięcia BATDRV."
+        },
+        {
+          "num": 18,
+          "name": "BATDRV",
+          "func": "Wyjście pompy sterującej bramką BATFET",
+          "type": "Output",
+          "expected": "",
+          "net": "",
+          "notes": "Około 6 V powyżej BATSRC w celu włączenia BATFET; zwarcie BATDRV do BATSRC wyłącza BATFET."
+        },
+        {
+          "num": 19,
+          "name": "SRN",
+          "func": "Ujemne wejście pomiaru prądu ładowania; pomiar napięcia baterii",
+          "type": "Analog",
+          "expected": "",
+          "net": "",
+          "notes": "Kondensator 0,1 µF do GND oraz 0,1 µF między SRP i SRN."
+        },
+        {
+          "num": 20,
+          "name": "SRP",
+          "func": "Dodatnie wejście pomiaru prądu ładowania",
+          "type": "Analog",
+          "expected": "",
+          "net": "",
+          "notes": "Kondensator 0,1 µF między SRP i SRN."
+        },
+        {
+          "num": 21,
+          "name": "ILIM",
+          "func": "Wejście ustawiania limitu prądu ładowania i rozładowania",
+          "type": "Analog",
+          "expected": "",
+          "net": "",
+          "notes": "VILIM = 20 × (VSRP − VSRN) dla ładowania oraz 5 × (VSRN − VSRP) dla rozładowania. Minimum 120 mV do aktywacji regulacji."
+        },
+        {
+          "num": 22,
+          "name": "GND",
+          "func": "Masa układu",
+          "type": "GND",
+          "expected": "",
+          "net": "",
+          "notes": "Połączenie z analogową płaszczyzną masy; połączenie z masą mocy przez PowerPAD."
+        },
+        {
+          "num": 23,
+          "name": "LODRV",
+          "func": "Wyjście sterujące bramką dolnego tranzystora N-MOSFET",
+          "type": "Output",
+          "expected": "",
+          "net": "",
+          "notes": "Steruje dolnym MOSFET-em przetwornicy."
+        },
+        {
+          "num": 24,
+          "name": "REGN",
+          "func": "Wyjście wewnętrznego stabilizatora liniowego 6 V",
+          "type": "Power",
+          "expected": "",
+          "net": "",
+          "notes": "Aktywny, gdy ACDET > 0,6 V i VCC > UVLO. Kondensator ceramiczny minimum 2,2 µF do GND."
+        },
+        {
+          "num": 25,
+          "name": "BTST",
+          "func": "Zasilanie bootstrap sterownika górnego MOSFET-a",
+          "type": "Power",
+          "expected": "",
+          "net": "",
+          "notes": "Kondensator 47 nF między BTST i PHASE."
+        },
+        {
+          "num": 26,
+          "name": "HIDRV",
+          "func": "Wyjście sterujące bramką górnego tranzystora N-MOSFET",
+          "type": "Output",
+          "expected": "",
+          "net": "",
+          "notes": "Steruje górnym MOSFET-em przetwornicy."
+        },
+        {
+          "num": 27,
+          "name": "PHASE",
+          "func": "Źródło górnego MOSFET-a / węzeł fazowy",
+          "type": "Power",
+          "expected": "",
+          "net": "",
+          "notes": "Punkt odniesienia sterownika górnego tranzystora."
+        },
+        {
+          "num": 28,
+          "name": "VCC",
+          "func": "Wejście zasilania układu z adaptera lub baterii",
+          "type": "Power",
+          "expected": "",
+          "net": "",
+          "notes": "Zakres pracy 4,5–24 V. W dokumentacji zalecany filtr: rezystor 10 Ω i kondensator 1 µF do GND."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Zasilanie VCC",
+          "pins": [
+            28
+          ],
+          "instruction": "Podłącz zasilacz i zmierz VCC względem GND.",
+          "expected": "Zakres pracy układu 4,5–24 V. Rzeczywista wartość zależy od platformy.",
+          "fail": "Sprawdź tor wejściowy, bezpiecznik, diodę OR, rezystor filtra, kondensator i zwarcia na VCC.",
+          "notes": "Nie zakładaj automatycznie, że na każdej płycie musi być dokładnie 19 V."
+        },
+        {
+          "title": "Regulator REGN",
+          "pins": [
+            24
+          ],
+          "instruction": "Przy obecnym VCC zmierz REGN względem GND.",
+          "expected": "Około 6 V, jeśli ACDET > 0,6 V oraz VCC > UVLO.",
+          "fail": "Sprawdź ACDET, VCC, obciążenie REGN i kondensator REGN.",
+          "notes": "Brak REGN sam w sobie nie przesądza o uszkodzeniu kontrolera."
+        },
+        {
+          "title": "Detekcja adaptera ACDET",
+          "pins": [
+            6
+          ],
+          "instruction": "Zmierz ACDET względem GND i porównaj z dzielnikiem rezystorowym na schemacie.",
+          "expected": "Powyżej 0,6 V umożliwia aktywację REGN; powyżej 2,4 V jest warunkiem ACOK HIGH.",
+          "fail": "Sprawdź dzielnik ACDET, rezystory, ścieżkę zasilania i zwarcia na linii.",
+          "notes": "Nie przyjmuj uniwersalnego górnego limitu bez sprawdzenia dokumentacji."
+        },
+        {
+          "title": "Sygnał ACOK",
+          "pins": [
+            5
+          ],
+          "instruction": "Zmierz ACOK względem GND i sprawdź zewnętrzny pull-up.",
+          "expected": "HIGH przy spełnionych warunkach detekcji adaptera; wyjście open-drain wymaga pull-up.",
+          "fail": "Sprawdź rezystor pull-up oraz warunki VCC, ACDET, ACOV i BAT.",
+          "notes": "Niski ACOK może wynikać z niespełnionych warunków, niekoniecznie z uszkodzenia IC."
+        },
+        {
+          "title": "Sterowanie ACFET/RBFET",
+          "pins": [
+            3,
+            4
+          ],
+          "instruction": "Zmierz CMSRC i ACDRV względem GND, a następnie oblicz ACDRV − CMSRC.",
+          "expected": "Około +6 V różnicy, gdy ACOK jest HIGH.",
+          "fail": "Sprawdź ACOK, VCC, ACDET, REGN, rezystory bramkowe, MOSFET-y i obciążenie.",
+          "notes": "Kluczowy jest pomiar różnicowy ACDRV względem CMSRC."
+        },
+        {
+          "title": "Komunikacja SMBus",
+          "pins": [
+            11,
+            12
+          ],
+          "instruction": "Sprawdź poziomy spoczynkowe SDA/SCL oraz aktywność podczas próby startu.",
+          "expected": "Linie z pull-up; podczas komunikacji widoczne impulsy na SDA i SCL.",
+          "fail": "Sprawdź pull-up, EC/KBC, baterię smart i zwarcia na liniach.",
+          "notes": "Samo stabilne napięcie np. 3,3 V nie dowodzi komunikacji."
+        },
+        {
+          "title": "Obecność baterii BATPRES",
+          "pins": [
+            15
+          ],
+          "instruction": "Sprawdź stan BATPRES i jego obwód zgodnie ze schematem płyty.",
+          "expected": "LOW oznacza baterię obecną; HIGH oznacza brak baterii.",
+          "fail": "Sprawdź linię BATPRES, rezystory i połączenie z baterią lub układem sterującym.",
+          "notes": "Nie mylić BATPRES z wejściem termistora."
+        },
+        {
+          "title": "Sterowanie BATFET",
+          "pins": [
+            17,
+            18
+          ],
+          "instruction": "Zmierz BATSRC i BATDRV względem GND, a następnie różnicę BATDRV − BATSRC.",
+          "expected": "Około +6 V ponad BATSRC, gdy BATFET jest włączany.",
+          "fail": "Sprawdź warunki pracy, baterię, sygnały sterujące i obwód BATFET.",
+          "notes": "Interpretuj pomiar tylko przy spełnionych warunkach aktywacji."
+        }
+      ]
+    }
+  ]
+}
